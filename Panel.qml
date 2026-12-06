@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 
 // nbfc-linux fan control. Fans are shown as spinning ASCII art with their live
@@ -432,8 +433,8 @@ Panel {
             width: parent.width
             implicitHeight: warningMessage.implicitHeight + Style.space(18)
             radius: Style.cornerRadius
-            color: Util.alpha(Color.urgent, 0.10)
-            border.color: Util.alpha(Color.urgent, 0.45)
+            color: Util.alpha(Commons.Color.urgent, 0.10)
+            border.color: Util.alpha(Commons.Color.urgent, 0.45)
             border.width: 1
 
             Row {
@@ -448,7 +449,7 @@ Panel {
               Text {
                 id: warningIcon
                 text: "⚠"
-                color: Color.urgent
+                color: Commons.Color.urgent
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.body
                 anchors.verticalCenter: parent.verticalCenter
@@ -459,7 +460,7 @@ Panel {
                 text: root.availabilityIssue !== ""
                   ? root.availabilityIssue
                   : "Fan control is unavailable."
-                color: Color.urgent
+                color: Commons.Color.urgent
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.caption
                 wrapMode: Text.Wrap
@@ -816,7 +817,7 @@ Panel {
                   text: "Save"
                   // Save is the primary action: filled with the accent.
                   selected: true
-                  accent: Color.accent
+                  accent: Commons.Color.accent
                   hasCursor: root.cursorActive && root.focusSection === "actions" && root.selectedIndex === 0
                   enabled: root.available
                   foreground: root.bar.foreground
@@ -854,7 +855,7 @@ Panel {
             Text {
               visible: root.applyError !== ""
               text: root.applyError
-              color: Color.urgent
+              color: Commons.Color.urgent
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.caption
               wrapMode: Text.Wrap
