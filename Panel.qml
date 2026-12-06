@@ -15,6 +15,8 @@ import "Model.js" as Model
 // every status poll while open.
 Panel {
   id: root
+  readonly property color panelForeground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property string panelFontFamily: bar ? bar.fontFamily : Style.font.family
   moduleName: "kshatriya-abhay.nbfc"
   ipcTarget: "kshatriya-abhay.nbfc"
 
@@ -450,7 +452,7 @@ Panel {
                 id: warningIcon
                 text: "⚠"
                 color: Commons.Color.urgent
-                font.family: root.bar.fontFamily
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.body
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -461,7 +463,7 @@ Panel {
                   ? root.availabilityIssue
                   : "Fan control is unavailable."
                 color: Commons.Color.urgent
-                font.family: root.bar.fontFamily
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.caption
                 wrapMode: Text.Wrap
                 width: warningRow.width - warningIcon.width - warningRow.spacing
@@ -473,16 +475,16 @@ Panel {
           // ---------- Hero: fan icon · title/status ----------
           PanelHero {
             width: parent.width
-            foreground: root.bar.foreground
-            fontFamily: root.bar.fontFamily
+            foreground: root.panelForeground
+            fontFamily: root.panelFontFamily
             title: "Fan control"
             meta: root.appliedSummary()
             detail: root.dirty ? "UNSAVED" : ""
             iconComponent: Component {
               Text {
                 text: "\uEFA7"
-                color: root.bar.foreground
-                font.family: root.bar.fontFamily
+                color: root.panelForeground
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.display
               }
             }
@@ -491,7 +493,7 @@ Panel {
           // ---------- Fans ----------
           PanelSeparator {
             visible: root.available
-            foreground: root.bar.foreground
+            foreground: root.panelForeground
           }
 
           Column {
@@ -506,8 +508,8 @@ Panel {
               PanelSectionHeader {
                 id: fansHeader
                 text: "FANS"
-                foreground: root.bar.foreground
-                fontFamily: root.bar.fontFamily
+                foreground: root.panelForeground
+                fontFamily: root.panelFontFamily
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -517,8 +519,8 @@ Panel {
                 id: configNameValue
                 textFormat: Text.PlainText
                 text: root.configName !== "" ? root.configName : "No config"
-                color: Qt.darker(root.bar.foreground, 1.4)
-                font.family: root.bar.fontFamily
+                color: Qt.darker(root.panelForeground, 1.4)
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.caption
                 font.bold: true
                 elide: Text.ElideRight
@@ -547,7 +549,7 @@ Panel {
 
           // ---------- Mode (Auto / Manual) ----------
           PanelSeparator {
-            foreground: root.bar.foreground
+            foreground: root.panelForeground
           }
 
           Column {
@@ -561,8 +563,8 @@ Panel {
               PanelSectionHeader {
                 id: modeHeader
                 text: "MODE"
-                foreground: root.bar.foreground
-                fontFamily: root.bar.fontFamily
+                foreground: root.panelForeground
+                fontFamily: root.panelFontFamily
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -570,8 +572,8 @@ Panel {
               Text {
                 id: modeValue
                 text: root.mode === "auto" ? "Auto" : "Manual"
-                color: Qt.darker(root.bar.foreground, 1.4)
-                font.family: root.bar.fontFamily
+                color: Qt.darker(root.panelForeground, 1.4)
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.caption
                 font.bold: true
                 anchors.right: parent.right
@@ -586,7 +588,7 @@ Panel {
               height: modeButtons.implicitHeight + Style.spacing.controlGap
               hasCursor: root.cursorActive && root.focusSection === "mode"
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(modeRow)
-              foreground: root.bar.foreground
+              foreground: root.panelForeground
               outline: true
 
               Row {
@@ -605,8 +607,8 @@ Panel {
                   selected: root.mode === "auto"
                   hasCursor: root.cursorActive && root.focusSection === "mode" && root.selectedIndex === 0
                   enabled: root.available
-                  foreground: root.bar.foreground
-                  fontFamily: root.bar.fontFamily
+                  foreground: root.panelForeground
+                  fontFamily: root.panelFontFamily
                   onClicked: root.setMode("auto")
                   onHovered: function(on) {
                     if (!on) return
@@ -623,8 +625,8 @@ Panel {
                   selected: root.mode === "manual"
                   hasCursor: root.cursorActive && root.focusSection === "mode" && root.selectedIndex === 1
                   enabled: root.available
-                  foreground: root.bar.foreground
-                  fontFamily: root.bar.fontFamily
+                  foreground: root.panelForeground
+                  fontFamily: root.panelFontFamily
                   onClicked: root.setMode("manual")
                   onHovered: function(on) {
                     if (!on) return
@@ -650,8 +652,8 @@ Panel {
               PanelSectionHeader {
                 id: fanHeader
                 text: "FAN"
-                foreground: root.bar.foreground
-                fontFamily: root.bar.fontFamily
+                foreground: root.panelForeground
+                fontFamily: root.panelFontFamily
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -664,8 +666,8 @@ Panel {
                     return root.fansModel.get(root.fanIndex).shortName
                   return "Fan"
                 }
-                color: Qt.darker(root.bar.foreground, 1.4)
-                font.family: root.bar.fontFamily
+                color: Qt.darker(root.panelForeground, 1.4)
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.caption
                 font.bold: true
                 anchors.right: parent.right
@@ -680,7 +682,7 @@ Panel {
               height: fanButtons.implicitHeight + Style.spacing.controlGap
               hasCursor: root.cursorActive && root.focusSection === "fan"
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(fanRow)
-              foreground: root.bar.foreground
+              foreground: root.panelForeground
               outline: true
 
               Row {
@@ -705,8 +707,8 @@ Panel {
                     selected: root.fanIndex === fanButton.modelData.index
                     hasCursor: root.cursorActive && root.focusSection === "fan" && root.selectedIndex === index
                     enabled: root.available
-                    foreground: root.bar.foreground
-                    fontFamily: root.bar.fontFamily
+                    foreground: root.panelForeground
+                    fontFamily: root.panelFontFamily
                     onClicked: root.setFan(fanButton.modelData.index)
                     onHovered: function(on) {
                       if (!on) return
@@ -733,8 +735,8 @@ Panel {
               PanelSectionHeader {
                 id: percentHeader
                 text: "PERCENT"
-                foreground: root.bar.foreground
-                fontFamily: root.bar.fontFamily
+                foreground: root.panelForeground
+                fontFamily: root.panelFontFamily
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
               }
@@ -742,8 +744,8 @@ Panel {
               Text {
                 id: percentValue
                 text: Math.round(percentSlider.dragging ? percentSlider.liveValue : root.percent) + "%"
-                color: Qt.darker(root.bar.foreground, 1.4)
-                font.family: root.bar.fontFamily
+                color: Qt.darker(root.panelForeground, 1.4)
+                font.family: root.panelFontFamily
                 font.pixelSize: Style.font.caption
                 font.bold: true
                 anchors.right: parent.right
@@ -758,7 +760,7 @@ Panel {
               height: percentSlider.implicitHeight + Style.spacing.controlGap
               hasCursor: root.cursorActive && root.focusSection === "percent" && root.selectedIndex === -1
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(percentRow)
-              foreground: root.bar.foreground
+              foreground: root.panelForeground
               outline: true
 
               PanelSlider {
@@ -799,7 +801,7 @@ Panel {
               height: actionsButtons.implicitHeight + Style.spacing.controlGap
               hasCursor: root.cursorActive && root.focusSection === "actions"
               onHasCursorChanged: if (hasCursor) root.ensureCursorVisible(actionsRow)
-              foreground: root.bar.foreground
+              foreground: root.panelForeground
               outline: true
 
               Row {
@@ -820,8 +822,8 @@ Panel {
                   accent: Commons.Color.accent
                   hasCursor: root.cursorActive && root.focusSection === "actions" && root.selectedIndex === 0
                   enabled: root.available
-                  foreground: root.bar.foreground
-                  fontFamily: root.bar.fontFamily
+                  foreground: root.panelForeground
+                  fontFamily: root.panelFontFamily
                   onClicked: root.save()
                   onHovered: function(on) {
                     if (!on) return
@@ -839,8 +841,8 @@ Panel {
                   bordered: true
                   hasCursor: root.cursorActive && root.focusSection === "actions" && root.selectedIndex === 1
                   enabled: root.available
-                  foreground: root.bar.foreground
-                  fontFamily: root.bar.fontFamily
+                  foreground: root.panelForeground
+                  fontFamily: root.panelFontFamily
                   onClicked: root.cancel()
                   onHovered: function(on) {
                     if (!on) return
@@ -856,7 +858,7 @@ Panel {
               visible: root.applyError !== ""
               text: root.applyError
               color: Commons.Color.urgent
-              font.family: root.bar.fontFamily
+              font.family: root.panelFontFamily
               font.pixelSize: Style.font.caption
               wrapMode: Text.Wrap
               width: parent.width
@@ -890,8 +892,8 @@ Panel {
     Text {
       textFormat: Text.PlainText
       text: card.shortName
-      color: Qt.darker(root.bar.foreground, 1.4)
-      font.family: root.bar.fontFamily
+      color: Qt.darker(root.panelForeground, 1.4)
+      font.family: root.panelFontFamily
       font.pixelSize: Style.font.caption
       font.bold: true
       font.letterSpacing: 1.0
@@ -901,8 +903,8 @@ Panel {
 
     Text {
       text: Model.FAN_FRAMES[card.frameIndex]
-      color: root.bar.foreground
-      font.family: root.bar.fontFamily
+      color: root.panelForeground
+      font.family: root.panelFontFamily
       font.pixelSize: Style.font.title
       horizontalAlignment: Text.AlignHCenter
       width: parent.width
@@ -910,8 +912,8 @@ Panel {
 
     Text {
       text: Math.round(card.rpm) + " rpm"
-      color: root.bar.foreground
-      font.family: root.bar.fontFamily
+      color: root.panelForeground
+      font.family: root.panelFontFamily
       font.pixelSize: Style.font.body
       font.bold: true
       horizontalAlignment: Text.AlignHCenter
@@ -920,8 +922,8 @@ Panel {
 
     Text {
       text: Math.round(card.temp) + "°C"
-      color: Qt.darker(root.bar.foreground, 1.4)
-      font.family: root.bar.fontFamily
+      color: Qt.darker(root.panelForeground, 1.4)
+      font.family: root.panelFontFamily
       font.pixelSize: Style.font.caption
       horizontalAlignment: Text.AlignHCenter
       width: parent.width
