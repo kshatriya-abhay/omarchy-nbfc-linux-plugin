@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "kshatriya-abhay.nbfc",
   "name": "Fan Control",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "Abhay Kshatriya",
   "license": "MIT",
   "description": "nbfc-linux fan control with live animated fan art",
