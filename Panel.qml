@@ -8,7 +8,8 @@ import qs.Commons as Commons
 import "Model.js" as Model
 
 // nbfc-linux fan control. Fans are shown as spinning ASCII art with their live
-// RPM below; the art spins faster the higher the RPM. Control is staged:
+// RPM below (or a percentage when the selected config's read range isn't in
+// RPM); the art spins faster the higher the speed. Control is staged:
 // Auto/Manual mode, a fan picker (All fans / per-fan), and a target percent
 // are only written to nbfc when the user presses Save. Cancel discards pending
 // changes, and the panel re-syncs its controls to the real system state on
@@ -28,6 +29,11 @@ Panel {
   property string availabilityIssue: ""
   property bool readOnly: false
   property string configName: ""
+  // Each fan's read range from the selected config ({ min, max } or null per
+  // fan), used to turn nbfc's speed percentage back into RPM. Re-read when the
+  // selected config changes and each time the panel opens.
+  property var readRanges: []
+  property string rangesConfig: ""
   // Whether the nbfc binary is installed at all. Drives the "this plugin only
   // works with nbfc-linux" warning, separate from the service being reachable.
   property bool nbfcFound: true
@@ -87,6 +93,36 @@ Panel {
   }
 
   // ---- status / polling ---------------------------------------------------
+  // Read the selected config's fan read ranges. The name goes to the script as
+  // an argument, never into the script text.
+  function loadReadRanges(name) {
+    if (configProc.running) return   // the next status poll retries
+    root.rangesConfig = name
+    root.readRanges = []
+    if (name === "") return
+    configProc.command = ["sh", "-c", root.configReadScript, "sh", name]
+    configProc.running = true
+  }
+
+  // nbfc looks in /var/lib/nbfc/configs (downloaded and user configs) before
+  // /usr/share/nbfc/configs; a selected config may also be an absolute path.
+  // Only a plain name or an absolute .json path is accepted, and at most
+  // 256 KiB is read.
+  readonly property string configReadScript:
+    'n=$1; case $n in ' +
+    '/*.json) f=$n ;; ' +
+    '*/*|.*) exit 1 ;; ' +
+    '*) f=; for d in /var/lib/nbfc/configs /usr/share/nbfc/configs; do ' +
+    'if [ -r "$d/$n.json" ]; then f=$d/$n.json; break; fi; done ;; ' +
+    'esac; [ -n "$f" ] && [ -r "$f" ] && head -c 262144 -- "$f"'
+
+  function applyReadRanges(ranges) {
+    root.readRanges = ranges
+    for (var i = 0; i < root.fansModel.count; i++) {
+      root.fansModel.setProperty(i, "rpm", Model.fanRpm(root.fansModel.get(i).speed, ranges[i]))
+    }
+  }
+
   function refresh() {
     if (!checkProc.running) checkProc.running = true
     if (!statusProc.running) statusProc.running = true
@@ -103,6 +139,7 @@ Panel {
     }
     root.readOnly = parsed.readOnly
     root.configName = root.sanitize(parsed.configName)
+    if (parsed.configName !== root.rangesConfig) root.loadReadRanges(parsed.configName)
     root.available = parsed.fans.length > 0
     root.availabilityIssue = parsed.fans.length > 0 ? "" : "nbfc reported no fans. Is the service running?"
 
@@ -114,7 +151,7 @@ Panel {
         var f = fans[i]
         root.fansModel.set(i, {
           name: root.sanitize(f.name), shortName: root.sanitize(f.shortName), temp: f.temperature,
-          rpm: f.rpm, autoMode: f.auto, target: f.target
+          speed: f.speed, rpm: Model.fanRpm(f.speed, root.readRanges[i]), autoMode: f.auto, target: f.target
         })
       }
     } else {
@@ -123,7 +160,7 @@ Panel {
         f = fans[i]
         root.fansModel.append({
           name: root.sanitize(f.name), shortName: root.sanitize(f.shortName), temp: f.temperature,
-          rpm: f.rpm, autoMode: f.auto, target: f.target
+          speed: f.speed, rpm: Model.fanRpm(f.speed, root.readRanges[i]), autoMode: f.auto, target: f.target
         })
       }
     }
@@ -312,6 +349,9 @@ Panel {
 
   onOpenedChanged: {
     if (opened) {
+      // Re-read the config's read ranges too, so an edited config shows up
+      // without restarting the shell.
+      root.rangesConfig = ""
       root.refresh()
       root.focusSection = "mode"
       root.selectedIndex = 0
@@ -350,6 +390,14 @@ Panel {
         root.available = false
         root.availabilityIssue = "nbfc exited with code " + exitCode + ". Is nbfc_service running?"
       }
+    }
+  }
+
+  Process {
+    id: configProc
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyReadRanges(Model.readRanges(text))
     }
   }
 
@@ -874,14 +922,16 @@ Panel {
     }
   }
 
-  // Fan card: label, spinning ASCII art, live RPM, and a dim temperature.
+  // Fan card: label, spinning ASCII art, live RPM (or speed percentage when
+  // the config's read range isn't in RPM), and a dim temperature.
   component FanCard: Column {
     id: card
     required property int index
     required property string name
     required property string shortName
     required property real temp
-    required property real rpm
+    required property real speed
+    required property real rpm         // -1 when the config's read range isn't in RPM
     required property bool autoMode
     required property real target
 
@@ -911,7 +961,8 @@ Panel {
     }
 
     Text {
-      text: Math.round(card.rpm) + " rpm"
+      textFormat: Text.PlainText
+      text: card.rpm >= 0 ? Math.round(card.rpm) + " rpm" : Math.round(card.speed) + "%"
       color: root.panelForeground
       font.family: root.panelFontFamily
       font.pixelSize: Style.font.body
@@ -935,7 +986,7 @@ Panel {
     Timer {
       id: spinTimer
       interval: Model.spinInterval(card.target)
-      running: root.opened && card.rpm > 0
+      running: root.opened && card.speed > 0
       repeat: true
       onTriggered: card.frameIndex = 1 - card.frameIndex
       onIntervalChanged: if (running) restart()

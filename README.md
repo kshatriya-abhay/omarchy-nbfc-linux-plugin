@@ -3,7 +3,7 @@
 An [omarchy](https://omarchy.org) status-bar widget for controlling
 [nbfc-linux](https://github.com/nbfc-linux/nbfc-linux) fans — the Linux port of
 NoteBook FanControl. It shows each fan as ASCII art that spins faster as the
-fan speeds up (with the exact RPM printed below), and lets you switch between
+fan speeds up (with its RPM printed below), and lets you switch between
 auto and manual control with staged edits that only reach the hardware when you
 press **Save**.
 
@@ -15,7 +15,7 @@ press **Save**.
   cross and X spokes to look like it's spinning; it spins faster as the fan's
   speed percent climbs (1–4 swaps/sec). The animation only runs while the panel
   is open. Current RPM is printed right underneath, with the temperature
-  alongside
+  alongside (see [Fan RPM](#fan-rpm) for what the config needs)
 - **Auto / Manual mode** — one tap back to nbfc's automatic control, or take
   over and pick a target speed yourself
 - **Fan picker** (Manual) — "All fans" or a specific fan (labels pulled from
@@ -108,7 +108,9 @@ remote calls).
 
 The widget is read-only with respect to your system: it only runs
 `nbfc status` (polling) and `nbfc set` (writes), and `nbfc set` is only
-invoked when you press **Save** — never automatically. It does not modify or
+invoked when you press **Save** — never automatically. It also reads the
+selected nbfc config file (from `/var/lib/nbfc/configs/` or
+`/usr/share/nbfc/configs/`) to convert fan speeds to RPM. It does not modify or
 overwrite any configuration file, and uninstalling it leaves no state behind.
 
 ## Usage
@@ -116,7 +118,7 @@ overwrite any configuration file, and uninstalling it leaves no state behind.
 Click the fan icon in the bar to open the panel:
 
 - **Fans** — read-only display at the top: each fan's animated ASCII art, its
-  RPM, and temperature.
+  RPM (or speed percentage, see below), and temperature.
 - **Mode** — choose **Auto** (nbfc controls all fans) or **Manual** (you pick).
   In Auto, no further options are shown.
 - **Fan** (Manual only) — "All fans" sets every fan, or pick one specific fan;
@@ -125,6 +127,30 @@ Click the fan icon in the bar to open the panel:
 - **Save / Cancel** — appears only after a change is staged. **Save** writes
   the pending mode/fan/percent to nbfc; **Cancel** throws the edits away and
   reverts to the applied state.
+
+## Fan RPM
+
+`nbfc status` reports each fan's current speed as a **percentage** of the
+config's read range, not RPM. The panel turns it back into RPM with that range:
+`MinSpeedValueRead`..`MaxSpeedValueRead` when the fan has
+`IndependentReadMinMaxValues: true`, otherwise `MinSpeedValue`..`MaxSpeedValue`.
+
+When the read range tops out at 100 or less, the config isn't reading RPM, so
+the panel shows the percentage instead (e.g. `100%`). Many configs, including
+nbfc's Acer Nitro AN515-57 one, read the fan's RPM register with a 0–100
+range. nbfc 0.4 passed the out-of-range RPM through unchanged, so it looked
+right; since nbfc 0.5 such readings are clamped to 100% (and logged as
+"Fan speed value (…) not in range of MinSpeedValueRead/MaxSpeedValueRead").
+To see RPM, give the config the fan's real range, for example:
+
+```json
+"IndependentReadMinMaxValues": true,
+"MinSpeedValueRead": 0,
+"MaxSpeedValueRead": 6400
+```
+
+with `MaxSpeedValueRead` at or above the fan's top speed (watch the warnings in
+`journalctl -u nbfc_service` at 100% to find it).
 
 ## Roadmap
 
