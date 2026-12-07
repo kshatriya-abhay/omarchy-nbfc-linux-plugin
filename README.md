@@ -34,17 +34,20 @@ press **Save**.
 
 ## Prerequisites
 
-- [nbfc-linux](https://github.com/nbfc-linux/nbfc-linux) with the
-  `nbfc_service` systemd service running:
+- [nbfc-linux](https://github.com/nbfc-linux/nbfc-linux) **0.5.x** (tested
+  with 0.5.4) with the `nbfc_service` systemd service running. nbfc 0.4.x
+  still works. Check yours with `nbfc --version`.
 
   ```bash
   sudo pacman -S nbfc-linux   # Arch
-  systemctl --user start nbfc_service
+  sudo systemctl enable --now nbfc_service
   ```
 
-- A config for your machine. nbfc ships configs for many laptops; pick one
-  with `nbfc config -a` (list all) / `nbfc config -c <name>`, then apply with
-  `nbfc config -a` or `nbfc config -c <name>`.
+- A config for your machine. nbfc ships configs for many laptops: list them
+  with `nbfc config -l`, see the ones matching your model with
+  `nbfc config -r`, and select one with `sudo nbfc config -s "<name>"`.
+- For fan RPM, a config whose read range is in RPM (see [Fan RPM](#fan-rpm));
+  otherwise the panel shows a percentage.
 
 > The widget drives `nbfc` through its `set`/`status` subcommands, so it needs
 > the service socket (`/run/nbfc_service.socket`) to be accessible to your
@@ -55,8 +58,10 @@ press **Save**.
 
 ## Requirements
 
-- Linux with nbfc-linux (`nbfc_service` running) and a config applied
-- [omarchy](https://omarchy.org) (Quickshell-based shell, v4)
+- Linux with nbfc-linux 0.5.x (tested with 0.5.4; 0.4.x works too),
+  `nbfc_service` running, and a config applied
+- [omarchy](https://omarchy.org) (Quickshell-based shell, v4; tested with
+  Omarchy 4.6)
 
 ## Installation
 
@@ -139,7 +144,8 @@ When the read range tops out at 100 or less, the config isn't reading RPM, so
 the panel shows the percentage instead (e.g. `100%`). Many configs, including
 nbfc's Acer Nitro AN515-57 one, read the fan's RPM register with a 0–100
 range. nbfc 0.4 passed the out-of-range RPM through unchanged, so it looked
-right; since nbfc 0.5 such readings are clamped to 100% (and logged as
+right (and the panel still shows it as RPM there); since nbfc 0.5 such
+readings are clamped to 100% (and logged as
 "Fan speed value (…) not in range of MinSpeedValueRead/MaxSpeedValueRead").
 To see RPM, give the config the fan's real range, for example:
 

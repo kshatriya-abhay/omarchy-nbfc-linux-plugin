@@ -106,11 +106,13 @@ function readRanges(configText) {
 // RPM for a fan reported at speedPercent of its read range, or -1 when the
 // range isn't in RPM. A range topping out at 100 or less is a percentage
 // scale (the fan's speed register isn't RPM, or the config never set an RPM
-// range), so there is no RPM to show.
+// range), so there is no RPM to show, with one exception: a "percentage"
+// above 100 on such a range is nbfc 0.4 passing an out-of-range raw reading
+// through, which for these configs is the fan's RPM.
 function fanRpm(speedPercent, range) {
   var p = Number(speedPercent)
   if (!range || !isFinite(p)) return -1
-  if (Math.max(range.min, range.max) <= 100) return -1
+  if (Math.max(range.min, range.max) <= 100) return p > 100 ? Math.round(p) : -1
   return Math.max(0, Math.round(range.min + (p / 100) * (range.max - range.min)))
 }
 
